@@ -1,0 +1,81 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.20.2'
+}
+
+def sharedProperties = new Properties()
+file('../gradle.properties').withInputStream { sharedProperties.load(it) }
+['mod_version', 'mod_group_id', 'mod_id', 'fabric_minecraft_version',
+ 'fabric_loader_version', 'fabric_api_version'].each { key ->
+    ext.set(key, sharedProperties.getProperty(key))
+}
+
+version = mod_version
+group = mod_group_id
+base.archivesName = "${mod_id}-fabric"
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft "com.mojang:minecraft:${fabric_minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    testImplementation platform('org.junit:junit-bom:5.14.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+loom {
+    mods {
+        autofarm { sourceSet sourceSets.main }
+    }
+    runs {
+        client {
+            client()
+            runDir 'run'
+        }
+    }
+}
+
+// Opt-in development probe, excluded from normal runs and all release jars.
+if (providers.gradleProperty('smokeTest').getOrElse('false').toBoolean()) {
+    sourceSets {
+        smoke {
+            compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+            runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+        }
+    }
+    loom {
+        mods {
+            autofarm_smoke { sourceSet sourceSets.smoke }
+        }
+        runs {
+            smokeClient {
+                client()
+                source sourceSets.smoke
+                runDir 'run-smoke'
+                vmArg '-Dmixin.debug.export=true'
+                programArgs '--width', '640', '--height', '480'
+            }
+        }
+    }
+}
+
+processResources {
+    def properties = [version: project.version, minecraft: fabric_minecraft_version,
+                      loader: fabric_loader_version, fabric_api: fabric_api_version]
+    inputs.properties properties
+    filesMatching('fabric.mod.json') { expand properties }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+test { useJUnitPlatform() }
+jar { from(file('../LICENSE')) { rename { 'LICENSE_autofarm' } } }

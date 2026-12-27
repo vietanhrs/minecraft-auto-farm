@@ -1,0 +1,13 @@
+// The root remains on Gradle 9.3.1 for its unchanged Forge/NeoForge plugins.
+// This project is only a launcher for Fabric's independent Gradle 9.9.4 build.
+def fabricDirectory = projectDir.absolutePath
+def windows = System.getProperty('os.name').toLowerCase(java.util.Locale.ROOT).contains('windows')
+['build', 'test', 'runClient', 'clean'].each { target ->
+    tasks.register(target, Exec) {
+        group = target == 'runClient' ? 'fabric' : 'build'
+        description = "Runs Fabric's isolated ${target} task with its own wrapper."
+        workingDir fabricDirectory
+        commandLine windows ? ['cmd', '/c', 'gradlew.bat', target, '--stacktrace']
+                            : ['sh', 'gradlew', target, '--stacktrace']
+    }
+}

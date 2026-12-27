@@ -14,3 +14,6 @@ plugins {
 
 rootProject.name = 'autofarm'
 include 'forge', 'neoforge'
+include 'fabric'
+// Fabric 26.4.1 needs a newer Loom/Gradle; invoke its isolated build via a bridge.
+project(':fabric').buildFileName = 'bridge.gradle'

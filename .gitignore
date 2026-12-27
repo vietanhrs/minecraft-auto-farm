@@ -5,6 +5,7 @@ bin/
 
 # ── Minecraft / Forge runtime ─────────────────────────────────────────────────
 run/
+run-smoke/
 /META-INF/
 
 # ── Generated resources (data-gen output) ─────────────────────────────────────

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "autofarm_smoke",
+  "version": "1.0.0",
+  "name": "AutoFarm development smoke probe",
+  "environment": "client",
+  "entrypoints": { "client": ["com.autofarm.fabric.smoke.AutoFarmSmokeClient"] },
+  "depends": { "autofarm": "*", "fabric-api": "*" }
+}

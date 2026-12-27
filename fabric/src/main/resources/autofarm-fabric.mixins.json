@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "com.autofarm.fabric.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "FishingHookAccessor",
+    "MinecraftFoodUseMixin",
+    "FoodConsumptionMixin",
+    "FoodInventoryPacketMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

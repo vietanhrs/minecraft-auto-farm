@@ -23,6 +23,8 @@ jobs:
             task: :forge:build
           - loader: NeoForge
             task: :neoforge:build
+          - loader: Fabric
+            task: :fabric:build
 
     steps:
       - name: Checkout repository

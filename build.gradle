@@ -19,4 +19,11 @@ tasks.register('buildNeoForge') {
 
 tasks.named('build') {
     dependsOn ':forge:build', ':neoforge:build'
+    dependsOn ':fabric:build'
+}
+
+tasks.register('buildFabric') {
+    group = 'build'
+    description = 'Builds the Fabric Minecraft 26.4.1 client mod jar.'
+    dependsOn ':fabric:build'
 }
